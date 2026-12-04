@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هدية عيد ميلاد سعيد! 🎉</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+body{font-family:'Tajawal',sans-serif;overflow-x:hidden;background:linear-gradient(135deg,#fdfbfb,#ebedee)}
+.font-amiri{font-family:'Amiri',serif}
+.festive-bg{background:radial-gradient(circle at top right,#ffe4e6,#fce7f3,#fae8ff,#e0e7ff);background-size:400% 400%;animation:bg 15s ease infinite}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.gift-container{perspective:1000px;cursor:pointer}.gift-box{position:relative;width:180px;height:150px;margin:auto;animation:float 3s ease-in-out infinite;transition:.5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px) rotate(2deg)}}
+.gift-box:hover{animation:shake .6s infinite}@keyframes shake{0%,100%{transform:rotate(0) scale(1.05)}25%{transform:rotate(-6deg) scale(1.05)}50%{transform:rotate(6deg) scale(1.05)}75%{transform:rotate(-4deg) scale(1.05)}}
+.box-body{position:absolute;bottom:0;width:180px;height:120px;background:linear-gradient(135deg,#f43f5e,#e11d48);border-radius:0 0 16px 16px;box-shadow:0 20px 35px -10px #e11d4880;overflow:hidden}
+.box-body:before,.box-lid:before{content:'';position:absolute;left:50%;transform:translateX(-50%);width:34px;height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b,#fbbf24)}
+.box-lid{position:absolute;top:0;left:-10px;width:200px;height:40px;background:linear-gradient(135deg,#fb7185,#f43f5e);border-radius:10px;z-index:10;transition:.8s}
+.box-bow{position:absolute;top:-35px;left:50%;transform:translateX(-50%);width:90px;height:40px;z-index:5;transition:.8s}
+.bow-left,.bow-right{position:absolute;width:45px;height:35px;border:8px solid #fbbf24;border-radius:50% 50% 0 50%;background:#f59e0b}
+.bow-left{left:2px;transform:rotate(-15deg)}.bow-right{right:2px;border-radius:50% 50% 50% 0;transform:rotate(15deg)}
+.gift-opened .box-lid{transform:translateY(-120px) rotate(-25deg) scale(.8);opacity:0}.gift-opened .box-bow{transform:translate(-50%,-140px) rotate(-25deg) scale(.8);opacity:0}.gift-opened .box-body{transform:scale(.9);opacity:0;transition:.6s .2s}
+.balloon{position:fixed;bottom:-150px;width:50px;height:62px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;opacity:.85;z-index:1;pointer-events:none;animation:up linear infinite}
+.balloon:after{content:'';position:absolute;bottom:-25px;left:50%;height:25px;border-left:1px solid #64748b80}
+@keyframes up{0%{transform:translateY(0)}100%{transform:translateY(-120vh);opacity:0}}
+.flame{width:14px;height:24px;background:radial-gradient(ellipse at bottom,#fef08a,#f59e0b 60%,#ef4444);border-radius:50% 50% 20% 20%;box-shadow:0 0 15px #f59e0b;animation:flicker .15s infinite alternate;transform-origin:bottom}
+@keyframes flicker{to{transform:scale(1.08) rotate(2deg)}}
+.flame.out{transform:scale(0);opacity:0}.smoke{position:absolute;top:-20px;left:50%;width:8px;height:8px;background:#9ca3af99;border-radius:50%;opacity:0}
+.smoke.rising{animation:smoke 1.5s forwards}@keyframes smoke{to{opacity:0;transform:translate(-30%,-40px) scale(3)}}
+.polaroid{background:white;padding:12px 12px 24px;border-radius:12px;box-shadow:0 10px 25px #0000001a;transition:.3s}.polaroid:hover{transform:translateY(-8px) scale(1.02) rotate(0)!important}
+.glass-card{background:#ffffffc7;backdrop-filter:blur(14px);border:1px solid #ffffffcc}
+</style>
+</head>
+<body class="festive-bg min-h-screen text-slate-800">
+<div id="balloons-container"></div>
+<div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none bg-slate-900/90 text-white px-6 py-3 rounded-full shadow-xl transition"></div>
+
+<section id="intro-screen" class="min-h-screen flex flex-col items-center justify-center p-6 text-center relative z-10 transition-opacity duration-700">
+<div class="max-w-md w-full glass-card rounded-3xl p-8 md:p-10 shadow-2xl">
+<div class="inline-flex gap-2 bg-rose-100 text-rose-700 px-4 py-1.5 rounded-full text-sm font-bold mb-6">✨ مفاجأة خاصة جداً</div>
+<h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">لديك هدية عيد ميلاد! 🎁</h1>
+<p id="intro-subtitle" class="text-slate-600 text-lg mb-10">هدية مليئة بالحب والذكريات الجميلة بانتظارك بالداخل...</p>
+<div id="gift-trigger" class="gift-container py-6 my-4 select-none" role="button" tabindex="0" aria-label="اضغط لفتح الهدية">
+<div id="gift-box" class="gift-box"><div class="box-bow"><div class="bow-left"></div><div class="bow-right"></div></div><div class="box-lid"></div><div class="box-body flex items-center justify-center"><span class="text-white font-bold text-sm bg-black/15 px-3 py-1 rounded-full">افتحني</span></div></div>
+</div>
+<button id="open-gift-btn" class="mt-8 w-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-bold text-lg py-4 px-8 rounded-2xl shadow-lg">اضغط لفتح الهدية 🎁</button>
+</div></section>
+
+<main id="celebration-screen" class="hidden opacity-0 transition-opacity duration-1000 pb-24 relative z-10">
+<header class="sticky top-0 z-30 glass-card shadow-sm"><div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2"><span class="text-2xl">🎂</span><span class="font-extrabold text-lg text-rose-600">عيد ميلاد سعيد</span></div>
+<div class="flex items-center gap-2"><button id="play-melody-btn" class="p-2.5 rounded-xl bg-amber-100 text-amber-800 font-bold">🎵 موسيقى</button><button id="more-confetti-btn" class="p-2.5 rounded-xl bg-pink-100 text-pink-800 font-bold">🎉 احتفال</button><button id="open-customize-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold">✨ تخصيص الهدية</button></div>
+</div></header>
+<div class="max-w-4xl mx-auto px-4 pt-8 md:pt-12 space-y-12">
+<section class="glass-card rounded-3xl p-6 md:p-12 shadow-xl text-center">
+<div class="inline-block bg-rose-100 text-rose-700 px-5 py-1.5 rounded-full text-sm font-bold mb-4">✨ كل عام وأنت بألف خير ✨</div>
+<h1 class="text-4xl md:text-6xl font-black text-slate-900 mb-6">عيد ميلاد سعيد يا<br><span id="display-name" class="text-rose-600 font-amiri text-5xl md:text-7xl">أغلى إنسان</span>! 🎉</h1>
+<div class="max-w-2xl mx-auto bg-white/70 rounded-2xl p-6 md:p-8 border border-rose-100"><p id="display-message" class="text-lg md:text-2xl text-slate-700 leading-relaxed whitespace-pre-line"></p><div class="mt-6 pt-4 border-t border-rose-100 text-rose-600 font-bold">مع أطيب الأمنيات، <span id="display-sender" class="underline">محبك دائماً</span></div></div>
+</section>
+<section class="glass-card rounded-3xl p-6 md:p-10 shadow-xl text-center">
+<h2 class="text-2xl md:text-3xl font-extrabold mb-2">تمنَّ أمنية وأطفئ الشموع! 🕯️</h2><p id="cake-instruction" class="text-slate-600 mb-8">اضغط على الشموع المضيئة لإطفائها والاحتفال بعامك الجديد</p>
+<div class="relative max-w-xs mx-auto pt-12 pb-4 select-none">
+<div id="candles-container" class="flex justify-center gap-6 mb-[-6px] relative z-20">
+<div class="candle-item cursor-pointer flex flex-col items-center" onclick="blowOutCandle(this)"><div class="relative"><div class="flame"></div><div class="smoke"></div></div><div class="w-1 h-2 bg-slate-800"></div><div class="w-4 h-14 rounded-t-md bg-gradient-to-b from-sky-300 to-blue-500"></div></div>
+<div class="candle-item cursor-pointer flex flex-col items-center" onclick="blowOutCandle(this)"><div class="relative"><div class="flame"></div><div class="smoke"></div></div><div class="w-1 h-2 bg-slate-800"></div><div class="w-4 h-16 rounded-t-md bg-gradient-to-b from-rose-300 to-rose-500"></div></div>
+<div class="candle-item cursor-pointer flex flex-col items-center" onclick="blowOutCandle(this)"><div class="relative"><div class="flame"></div><div class="smoke"></div></div><div class="w-1 h-2 bg-slate-800"></div><div class="w-4 h-14 rounded-t-md bg-gradient-to-b from-amber-300 to-amber-500"></div></div>
+</div>
+<div class="w-48 h-16 mx-auto bg-gradient-to-r from-pink-200 via-rose-100 to-pink-200 rounded-t-2xl border-b-4 border-rose-300"></div>
+<div class="w-64 h-20 mx-auto bg-gradient-to-r from-rose-400 via-pink-500 to-rose-400 rounded-b-lg flex items-center justify-center"><div class="w-full h-3 bg-amber-300/80"></div></div>
+<div class="w-72 h-4 mx-auto bg-gradient-to-r from-slate-200 via-white to-slate-200 rounded-full shadow-md mt-1"></div>
+</div>
+<div class="mt-6 flex justify-center gap-3"><button id="blow-all-btn" class="px-5 py-2.5 rounded-xl bg-rose-500 text-white font-bold">🌬️ إطفاء جميع الشموع</button><button id="relight-btn" class="hidden px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold">🔥 إشعال الشموع مجدداً</button></div>
+</section>
+<section class="space-y-6"><div class="text-center"><h2 class="text-2xl md:text-3xl font-extrabold">ألبوم الذكريات واللحظات السعيدة 📸</h2><p class="text-slate-600 mt-1">يمكنك إضافة صورك الخاصة من زر تخصيص الهدية</p></div><div id="photo-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 pt-2"></div></section>
+</div></main>
+
+<div id="customize-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+<div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 md:p-8 my-auto">
+<div class="flex items-center justify-between pb-4 border-b"><h3 class="text-xl md:text-2xl font-extrabold">✨ تخصيص هدية عيد الميلاد</h3><button id="close-modal-btn" class="p-2 rounded-full hover:bg-slate-100">✖</button></div>
+<div class="space-y-5 py-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label class="block text-sm font-bold mb-1.5">اسم صاحب عيد الميلاد</label><input id="input-name" type="text" placeholder="مثال: سارة، أحمد..." class="w-full px-4 py-3 rounded-xl border"></div><div><label class="block text-sm font-bold mb-1.5">اسم المهدي (اسمك)</label><input id="input-sender" type="text" placeholder="اسمك..." class="w-full px-4 py-3 rounded-xl border"></div></div>
+<div><label class="block text-sm font-bold mb-1.5">رسالة التهنئة</label><textarea id="input-message" rows="4" class="w-full px-4 py-3 rounded-xl border" placeholder="اكتب أجمل الكلمات هنا..."></textarea></div>
+<div class="bg-slate-50 p-4 rounded-2xl border space-y-3"><div class="flex items-center justify-between gap-2"><div><h4 class="font-bold">صور الذكريات (حتى 6 صور)</h4><p class="text-xs text-slate-500">ارفع صوراً من جهازك واكتب تعليقاً تحت كل صورة</p></div><label class="px-4 py-2 bg-rose-500 text-white text-sm font-bold rounded-xl cursor-pointer">إضافة صور<input type="file" id="photo-upload-input" accept="image/*" multiple class="hidden"></label></div><div id="custom-photos-list" class="space-y-3 max-h-60 overflow-y-auto"></div></div>
+<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2"><div class="font-bold text-amber-900 text-sm">🔗 مشاركة الهدية كرابط مباشر:</div><p class="text-xs text-amber-800">يتم تضمين الاسم والرسالة في الرابط. الصور التي ترفعها لا تنتقل تلقائياً عبر الرابط.</p><div class="flex gap-2"><input id="share-url-input" readonly class="w-full bg-white px-3 py-2 rounded-xl border text-xs" dir="ltr"><button id="copy-link-btn" class="px-4 py-2 bg-amber-500 text-white font-bold text-xs rounded-xl">نسخ</button></div></div>
+</div>
+<div class="pt-4 border-t flex flex-wrap justify-between gap-3"><button id="reset-gift-btn" class="px-4 py-2.5 text-sm font-bold text-rose-600">إعادة قفل الصندوق</button><button id="save-custom-btn" class="px-6 py-2.5 bg-slate-900 text-white font-bold text-sm rounded-xl">حفظ وعرض الهدية ✨</button></div>
+</div></div>
+
+<script>
+const defaultPhotos=[
+{url:'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80',caption:'أجمل اللحظات والاحتفالات معاً 🎉'},
+{url:'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=600&q=80',caption:'ضحكات لا تُنسى وذكريات تدوم ✨'},
+{url:'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?auto=format&fit=crop&w=600&q=80',caption:'عام جديد مليء بالحب والسعادة 🎂'}
+];
+let giftState={name:'أغلى إنسان',sender:'محبك دائماً',message:'في هذا اليوم المميز، أتمنى لك عاماً جديداً مليئاً بالسعادة، والنجاح، وتحقيق كل الأمنيات الجميلة. وجودك في الحياة يضيف إليها بهجة لا توصف.. كل عام وأنت بخير وصحة وعافية دائماً! ❤️🎂',photos:[...defaultPhotos]};
+let audioCtx=null,toastTimer;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('opacity-0');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('opacity-0'),3000)}
+function celebrate(){if(typeof confetti==='function'){confetti({particleCount:180,spread:100,origin:{y:.7}})}}
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
+function playBirthdayMelody(){try{initAudio();const notes=[261.63,261.63,293.66,261.63,349.23,329.63,261.63,261.63,293.66,261.63,392,349.23];notes.forEach((f,i)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+i*.35;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.18,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.32)})}catch(e){}}
+function render(){document.getElementById('display-name').textContent=giftState.name;document.getElementById('display-sender').textContent=giftState.sender;document.getElementById('display-message').textContent=giftState.message;document.getElementById('intro-subtitle').textContent=giftState.name!=='أغلى إنسان'?`هدية خاصة جداً مُرسلة إلى (${giftState.name})...`:'هدية مليئة بالحب والذكريات الجميلة بانتظارك بالداخل...';const grid=document.getElementById('photo-gallery-grid');grid.innerHTML='';giftState.photos.forEach((p,i)=>{const d=document.createElement('div');d.className='polaroid';d.style.transform=`rotate(${[-2,2,-1.5,1.5,-2.5,1][i%6]}deg)`;const img=document.createElement('img');img.src=p.url;img.alt='صورة ذكرى';img.className='aspect-square w-full object-cover rounded-lg';const cap=document.createElement('p');cap.textContent=p.caption;cap.className='mt-4 text-center font-bold text-slate-700';d.append(img,cap);grid.append(d)})}
+function load(){try{let s=localStorage.getItem('arabic_birthday_gift_v1');if(s)giftState={...giftState,...JSON.parse(s)};const q=new URLSearchParams(location.search);if(q.has('to'))giftState.name=q.get('to');if(q.has('from'))giftState.sender=q.get('from');if(q.has('msg'))giftState.message=q.get('msg')}catch(e){}render()}
+function save(){try{localStorage.setItem('arabic_birthday_gift_v1',JSON.stringify(giftState))}catch(e){toast('الصور كبيرة للحفظ المحلي')}} 
+function balloons(){const c=document.getElementById('balloons-container');c.innerHTML='';const colors=['#f43f5e','#ec4899','#f59e0b','#8b5cf6','#3b82f6','#10b981'];for(let i=0;i<14;i++){let b=document.createElement('div');b.className='balloon';b.style.background=colors[i%colors.length];b.style.left=(Math.random()*92+2)+'vw';b.style.animationDuration=(10+Math.random()*8)+'s';b.style.animationDelay=(Math.random()*6)+'s';c.append(b)}}
+function openGift(){const box=document.getElementById('gift-box');if(box.classList.contains('gift-opened'))return;box.classList.add('gift-opened');playBirthdayMelody();celebrate();balloons();setTimeout(()=>{document.getElementById('intro-screen').classList.add('opacity-0');setTimeout(()=>{document.getElementById('intro-screen').classList.add('hidden');const s=document.getElementById('celebration-screen');s.classList.remove('hidden');void s.offsetWidth;s.classList.remove('opacity-0');celebrate()},600)},650)}
+document.getElementById('gift-trigger').onclick=openGift;document.getElementById('open-gift-btn').onclick=openGift;
+function blowOutCandle(el){const f=el.querySelector('.flame'),sm=el.querySelector('.smoke');if(f.classList.contains('out'))return;f.classList.add('out');sm.classList.add('rising');checkCandles()}
+function checkCandles(){const fs=[...document.querySelectorAll('.flame')];if(fs.every(f=>f.classList.contains('out'))){document.getElementById('cake-instruction').textContent='🎉 تحققت أمنيتك بإذن الله! كل عام وأنت بألف خير! 🎉';document.getElementById('blow-all-btn').classList.add('hidden');document.getElementById('relight-btn').classList.remove('hidden');celebrate()}}
+document.getElementById('blow-all-btn').onclick=()=>document.querySelectorAll('.candle-item').forEach((c,i)=>setTimeout(()=>blowOutCandle(c),i*150));
+document.getElementById('relight-btn').onclick=()=>{document.querySelectorAll('.flame').forEach(f=>f.classList.remove('out'));document.querySelectorAll('.smoke').forEach(s=>s.classList.remove('rising'));document.getElementById('cake-instruction').textContent='اضغط على الشموع المضيئة لإطفائها والاحتفال بعامك الجديد';document.getElementById('relight-btn').classList.add('hidden');document.getElementById('blow-all-btn').classList.remove('hidden')};
+const modal=document.getElementById('customize-modal'),$=id=>document.getElementById(id);
+function updateUrl(){const p=new URLSearchParams();if($('input-name').value.trim())p.set('to',$('input-name').value.trim());if($('input-sender').value.trim())p.set('from',$('input-sender').value.trim());if($('input-message').value.trim())p.set('msg',$('input-message').value.trim());$('share-url-input').value=location.href.split('?')[0]+'?'+p.toString()}
+function renderEditor(){const c=$('custom-photos-list');c.innerHTML='';giftState.photos.forEach((p,i)=>{const row=document.createElement('div');row.className='flex items-center gap-3 bg-white p-2 rounded-xl border';const im=document.createElement('img');im.src=p.url;im.className='w-14 h-14 rounded-lg object-cover';const inp=document.createElement('input');inp.value=p.caption||'';inp.placeholder='تعليق الصورة';inp.className='flex-1 min-w-0 text-sm px-2 py-2 border rounded-lg';inp.oninput=()=>giftState.photos[i].caption=inp.value;const del=document.createElement('button');del.textContent='🗑️';del.onclick=()=>{giftState.photos.splice(i,1);renderEditor()};row.append(im,inp,del);c.append(row)})}
+$('open-customize-btn').onclick=()=>{$('input-name').value=giftState.name;$('input-sender').value=giftState.sender;$('input-message').value=giftState.message;updateUrl();renderEditor();modal.classList.remove('hidden');modal.classList.add('flex')};
+$('close-modal-btn').onclick=()=>{modal.classList.add('hidden');modal.classList.remove('flex')};
+[$('input-name'),$('input-sender'),$('input-message')].forEach(e=>e.addEventListener('input',updateUrl));
+$('photo-upload-input').onchange=e=>{const files=[...e.target.files].slice(0,6-giftState.photos.length);if(!files.length){toast('الحد الأقصى 6 صور');return}files.forEach(file=>{const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas'),max=800;let w=im.width,h=im.height;if(w>h&&w>max){h*=max/w;w=max}else if(h>max){w*=max/h;h=max}cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);giftState.photos.push({url:cv.toDataURL('image/jpeg',.8),caption:'ذكرى جميلة معاً ❤️'});renderEditor()};im.src=ev.target.result};r.readAsDataURL(file)});e.target.value=''};
+$('save-custom-btn').onclick=()=>{giftState.name=$('input-name').value.trim()||'أغلى إنسان';giftState.sender=$('input-sender').value.trim()||'محبك دائماً';giftState.message=$('input-message').value.trim()||giftState.message;save();render();modal.classList.add('hidden');modal.classList.remove('flex');celebrate();toast('تم تحديث الهدية بنجاح! 🎉')};
+$('reset-gift-btn').onclick=()=>{giftState.name=$('input-name').value.trim()||'أغلى إنسان';giftState.sender=$('input-sender').value.trim()||'محبك دائماً';giftState.message=$('input-message').value.trim()||giftState.message;save();render();modal.classList.add('hidden');modal.classList.remove('flex');$('celebration-screen').classList.add('hidden','opacity-0');$('gift-box').classList.remove('gift-opened');$('intro-screen').classList.remove('hidden','opacity-0');toast('الصندوق مغلق وجاهز للمفاجأة! 🎁')};
+$('copy-link-btn').onclick=async()=>{try{await navigator.clipboard.writeText($('share-url-input').value);toast('تم نسخ الرابط! 💌')}catch(e){$('share-url-input').select();document.execCommand('copy');toast('تم نسخ الرابط! 💌')}};
+$('play-melody-btn').onclick=()=>{playBirthdayMelody();toast('تعزف الآن موسيقى عيد الميلاد 🎶')};$('more-confetti-btn').onclick=celebrate;
+window.addEventListener('DOMContentLoaded',load);
+</script>
+</body>
+</html>
